@@ -1,0 +1,345 @@
+local Players      = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS          = game:GetService("UserInputService")
+
+local plr = Players.LocalPlayer
+local gui = plr:WaitForChild("PlayerGui")
+
+if gui:FindFirstChild("_isg") then gui._isg:Destroy() end
+
+local sg = Instance.new("ScreenGui")
+sg.Name            = "_isg"
+sg.ResetOnSpawn    = false
+sg.DisplayOrder    = 99
+pcall(function()
+    if gethui then sg.Parent = gethui() else sg.Parent = gui end
+end)
+
+-- ── helpers ───────────────────────────────────────────────────
+local function corner(p, r)
+    local c = Instance.new("UICorner", p)
+    c.CornerRadius = UDim.new(0, r or 8)
+end
+
+local function stroke(p, col, th)
+    local s = Instance.new("UIStroke", p)
+    s.Color     = col or Color3.fromRGB(80, 80, 100)
+    s.Thickness = th  or 1
+end
+
+-- ── toast ─────────────────────────────────────────────────────
+local function toast(msg, col)
+    if sg:FindFirstChild("_t") then sg._t:Destroy() end
+
+    local f = Instance.new("Frame", sg)
+    f.Name             = "_t"
+    f.Size             = UDim2.new(0, 245, 0, 52)
+    f.Position         = UDim2.new(1, 10, 0, 20)
+    f.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
+    f.BorderSizePixel  = 0
+    f.ZIndex           = 50
+    corner(f, 8)
+    stroke(f, col, 1.5)
+
+    local bar = Instance.new("Frame", f)
+    bar.Size             = UDim2.new(0, 3, 1, -12)
+    bar.Position         = UDim2.new(0, 0, 0, 6)
+    bar.BackgroundColor3 = col
+    bar.BorderSizePixel  = 0
+    corner(bar, 2)
+
+    local lbl = Instance.new("TextLabel", f)
+    lbl.Size               = UDim2.new(1, -16, 0, 20)
+    lbl.Position           = UDim2.new(0, 12, 0, 7)
+    lbl.BackgroundTransparency = 1
+    lbl.Font               = Enum.Font.GothamBold
+    lbl.TextSize           = 12
+    lbl.TextColor3         = Color3.fromRGB(230, 230, 235)
+    lbl.TextXAlignment     = Enum.TextXAlignment.Left
+    lbl.Text               = msg
+    lbl.ZIndex             = 51
+
+    local sub = Instance.new("TextLabel", f)
+    sub.Size               = UDim2.new(1, -16, 0, 12)
+    sub.Position           = UDim2.new(0, 12, 0, 30)
+    sub.BackgroundTransparency = 1
+    sub.Font               = Enum.Font.Code
+    sub.TextSize           = 9
+    sub.TextColor3         = Color3.fromRGB(65, 65, 75)
+    sub.TextXAlignment     = Enum.TextXAlignment.Left
+    sub.Text               = "made by 2qgr"
+    sub.ZIndex             = 51
+
+    TweenService:Create(f, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
+        Position = UDim2.new(1, -260, 0, 20)
+    }):Play()
+
+    task.delay(10, function()
+        if not (f and f.Parent) then return end
+        local out = TweenService:Create(f, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.In), {
+            Position = UDim2.new(1, 10, 0, 20)
+        })
+        out:Play()
+        out.Completed:Connect(function() pcall(function() f:Destroy() end) end)
+    end)
+end
+
+-- ── info popup ────────────────────────────────────────────────
+local popup = Instance.new("Frame", sg)
+popup.Size             = UDim2.new(0, 320, 0, 150)
+popup.Position         = UDim2.new(0.5, -160, 0.5, -75)
+popup.BackgroundColor3 = Color3.fromRGB(14, 14, 20)
+popup.BorderSizePixel  = 0
+popup.ZIndex           = 60
+popup.Visible          = false
+corner(popup, 10)
+stroke(popup, Color3.fromRGB(120, 60, 255), 1.5)
+
+local pbar = Instance.new("Frame", popup)
+pbar.Size             = UDim2.new(1, 0, 0, 2)
+pbar.BackgroundColor3 = Color3.fromRGB(120, 60, 255)
+pbar.BorderSizePixel  = 0
+corner(pbar, 10)
+
+local ptitle = Instance.new("TextLabel", popup)
+ptitle.Size               = UDim2.new(1, -16, 0, 18)
+ptitle.Position           = UDim2.new(0, 12, 0, 10)
+ptitle.BackgroundTransparency = 1
+ptitle.Font               = Enum.Font.GothamBold
+ptitle.TextSize           = 11
+ptitle.TextColor3         = Color3.fromRGB(175, 150, 240)
+ptitle.TextXAlignment     = Enum.TextXAlignment.Left
+ptitle.Text               = "Info"
+ptitle.ZIndex             = 61
+
+local pmsg = Instance.new("TextLabel", popup)
+pmsg.Size               = UDim2.new(1, -24, 0, 98)
+pmsg.Position           = UDim2.new(0, 12, 0, 32)
+pmsg.BackgroundTransparency = 1
+pmsg.Font               = Enum.Font.Gotham
+pmsg.TextSize           = 11
+pmsg.TextColor3         = Color3.fromRGB(195, 195, 210)
+pmsg.TextXAlignment     = Enum.TextXAlignment.Left
+pmsg.TextYAlignment     = Enum.TextYAlignment.Top
+pmsg.TextWrapped        = true
+pmsg.Text               = "First of all, hello everyone; this exploit was discovered by 2qgr. If you want it to work better, the server needs to have players at stages like 29 or 30—basically, the more powerful the players on the server, the better it works. Good luck!"
+pmsg.ZIndex             = 61
+
+local phint = Instance.new("TextLabel", popup)
+phint.Size               = UDim2.new(1, 0, 0, 12)
+phint.Position           = UDim2.new(0, 0, 1, -14)
+phint.BackgroundTransparency = 1
+phint.Font               = Enum.Font.Code
+phint.TextSize           = 9
+phint.TextColor3         = Color3.fromRGB(60, 60, 75)
+phint.TextXAlignment     = Enum.TextXAlignment.Center
+phint.Text               = "click to close"
+phint.ZIndex             = 61
+
+local pcloseBtn = Instance.new("TextButton", popup)
+pcloseBtn.Size               = UDim2.new(1, 0, 1, 0)
+pcloseBtn.BackgroundTransparency = 1
+pcloseBtn.Text               = ""
+pcloseBtn.ZIndex             = 62
+pcloseBtn.MouseButton1Click:Connect(function()
+    popup.Visible = false
+end)
+
+-- ── main panel ────────────────────────────────────────────────
+local panel = Instance.new("Frame", sg)
+panel.Size             = UDim2.new(0, 210, 0, 118)
+panel.Position         = UDim2.new(0, 20, 0.5, -59)
+panel.BackgroundColor3 = Color3.fromRGB(13, 13, 18)
+panel.BorderSizePixel  = 0
+panel.Visible          = true
+corner(panel, 10)
+stroke(panel, Color3.fromRGB(42, 42, 56), 1)
+
+local topbar = Instance.new("Frame", panel)
+topbar.Size             = UDim2.new(1, 0, 0, 2)
+topbar.BackgroundColor3 = Color3.fromRGB(120, 60, 255)
+topbar.BorderSizePixel  = 0
+corner(topbar, 10)
+
+-- title
+local titleLbl = Instance.new("TextLabel", panel)
+titleLbl.Size               = UDim2.new(1, -45, 0, 22)
+titleLbl.Position           = UDim2.new(0, 12, 0, 9)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Font               = Enum.Font.GothamBold
+titleLbl.TextSize           = 13
+titleLbl.TextColor3         = Color3.fromRGB(232, 232, 238)
+titleLbl.TextXAlignment     = Enum.TextXAlignment.Left
+titleLbl.Text               = "Infinite Strength Glitch"
+
+-- info "?" button
+local infoBtn = Instance.new("TextButton", panel)
+infoBtn.Size             = UDim2.new(0, 22, 0, 22)
+infoBtn.Position         = UDim2.new(1, -30, 0, 9)
+infoBtn.BackgroundColor3 = Color3.fromRGB(110, 50, 230)
+infoBtn.Font             = Enum.Font.GothamBold
+infoBtn.TextSize         = 12
+infoBtn.TextColor3       = Color3.fromRGB(255, 255, 255)
+infoBtn.Text             = "?"
+infoBtn.BorderSizePixel  = 0
+infoBtn.AutoButtonColor  = false
+infoBtn.ZIndex           = 10
+corner(infoBtn, 10)
+stroke(infoBtn, Color3.fromRGB(160, 100, 255), 1)
+
+infoBtn.MouseButton1Click:Connect(function()
+    popup.Visible = true
+end)
+
+-- divider
+local div = Instance.new("Frame", panel)
+div.Size             = UDim2.new(1, -24, 0, 1)
+div.Position         = UDim2.new(0, 12, 0, 36)
+div.BackgroundColor3 = Color3.fromRGB(32, 32, 44)
+div.BorderSizePixel  = 0
+
+-- status dot
+local dot = Instance.new("Frame", panel)
+dot.Size             = UDim2.new(0, 7, 0, 7)
+dot.Position         = UDim2.new(0, 12, 0, 48)
+dot.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+dot.BorderSizePixel  = 0
+corner(dot, 10)
+
+local statusLbl = Instance.new("TextLabel", panel)
+statusLbl.Size               = UDim2.new(1, -32, 0, 14)
+statusLbl.Position           = UDim2.new(0, 24, 0, 44)
+statusLbl.BackgroundTransparency = 1
+statusLbl.Font               = Enum.Font.Gotham
+statusLbl.TextSize           = 10
+statusLbl.TextColor3         = Color3.fromRGB(75, 75, 90)
+statusLbl.TextXAlignment     = Enum.TextXAlignment.Left
+statusLbl.Text               = "idle"
+
+-- start/stop button
+local btn = Instance.new("TextButton", panel)
+btn.Size             = UDim2.new(1, -24, 0, 32)
+btn.Position         = UDim2.new(0, 12, 0, 64)
+btn.BackgroundColor3 = Color3.fromRGB(100, 40, 220)
+btn.Font             = Enum.Font.GothamBold
+btn.TextSize         = 12
+btn.TextColor3       = Color3.fromRGB(255, 255, 255)
+btn.Text             = "START"
+btn.BorderSizePixel  = 0
+btn.AutoButtonColor  = false
+btn.ZIndex           = 10
+corner(btn, 7)
+
+btn.MouseEnter:Connect(function()
+    if not _G.isg_running then
+        TweenService:Create(btn, TweenInfo.new(0.1), { BackgroundColor3 = Color3.fromRGB(118, 55, 238) }):Play()
+    end
+end)
+btn.MouseLeave:Connect(function()
+    if not _G.isg_running then
+        TweenService:Create(btn, TweenInfo.new(0.1), { BackgroundColor3 = Color3.fromRGB(100, 40, 220) }):Play()
+    end
+end)
+
+-- credit
+local creditLbl = Instance.new("TextLabel", panel)
+creditLbl.Size               = UDim2.new(1, -16, 0, 11)
+creditLbl.Position           = UDim2.new(0, 12, 1, -13)
+creditLbl.BackgroundTransparency = 1
+creditLbl.Font               = Enum.Font.Code
+creditLbl.TextSize           = 9
+creditLbl.TextColor3         = Color3.fromRGB(38, 38, 52)
+creditLbl.TextXAlignment     = Enum.TextXAlignment.Left
+creditLbl.Text               = "made by 2qgr"
+
+-- ── drag helper ───────────────────────────────────────────────
+local function makeDraggable(frame)
+    local dragging   = false
+    local dragInput  = nil
+    local dragStart  = nil
+    local startPos   = nil
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(
+            startPos.X.Scale,  startPos.X.Offset + delta.X,
+            startPos.Y.Scale,  startPos.Y.Offset + delta.Y
+        )
+    end
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragging  = true
+            dragStart = input.Position
+            startPos  = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            update(input)
+        end
+    end)
+end
+
+makeDraggable(panel)
+
+-- ── core logic ────────────────────────────────────────────────
+_G.isg_running = false
+
+local function getRemotes()
+    local out = {}
+    for _, v in ipairs(game:GetDescendants()) do
+        if v:IsA("RemoteEvent") and v.Name == "RemoteEvent" then
+            out[#out + 1] = v
+        end
+    end
+    return out
+end
+
+local function setState(on)
+    _G.isg_running = on
+    if on then
+        dot.BackgroundColor3 = Color3.fromRGB(85, 215, 115)
+        statusLbl.TextColor3 = Color3.fromRGB(85, 215, 115)
+        statusLbl.Text       = "running"
+        btn.Text             = "STOP"
+        TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = Color3.fromRGB(195, 48, 68) }):Play()
+        toast("🟢 Started", Color3.fromRGB(85, 215, 115))
+
+        task.spawn(function()
+            while _G.isg_running do
+                for _, r in ipairs(getRemotes()) do
+                    if not _G.isg_running then break end
+                    pcall(function() r:FireServer() end)
+                end
+                task.wait(0.05)
+            end
+        end)
+    else
+        dot.BackgroundColor3 = Color3.fromRGB(55, 55, 68)
+        statusLbl.TextColor3 = Color3.fromRGB(75, 75, 90)
+        statusLbl.Text       = "idle"
+        btn.Text             = "START"
+        TweenService:Create(btn, TweenInfo.new(0.15), { BackgroundColor3 = Color3.fromRGB(100, 40, 220) }):Play()
+        toast("🔴 Stopped", Color3.fromRGB(215, 65, 65))
+    end
+end
+
+btn.MouseButton1Click:Connect(function()
+    setState(not _G.isg_running)
+end)
