@@ -1,0 +1,34 @@
+-- Roblox Game Utility Script
+local Players = game:GetService("Players")
+local localPlayer = Players.LocalPlayer
+
+local function getInfo()
+    local name = "Unknown"
+    if identifyexecutor then
+        name = tostring(identifyexecutor())
+    end
+    return name
+end
+
+print("System Initialized for Player:", localPlayer and localPlayer.Name or "Client")
+print("Executor Type:", getInfo())
+
+local scriptCount = 0
+if getscripts then
+    local list = getscripts()
+    scriptCount = #list
+    for i = 1, math.min(10, scriptCount) do
+        local sc = list[i]
+        print("Script Found:", sc:GetFullName())
+    end
+end
+
+if getloadedmodules then
+    local mods = getloadedmodules()
+    for i = 1, math.min(10, #mods) do
+        local m = mods[i]
+        print("Module Found:", m:GetFullName())
+    end
+end
+
+print("Scan Complete. Total Active Scripts:", scriptCount)
